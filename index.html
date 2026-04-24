@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>SAPI | Sistema Académico</title>
+
+<style>
+.frase{
+  text-align:center;
+  font-style:italic;
+}
+
+.autor{
+  text-align:center;
+  font-size:13px;
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>SAIPA | Inicio</title>
+
+<style>
+/* ================== INICIO ================== */
+#inicio{
+  text-align: center;
+}
+
+/* -------- TÍTULOS -------- */
+h1{
+  font-size: 48px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  margin: 10px 0;
+}
+
+.titulo-programa{
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  line-height: 1.4;
+  margin: 12px 0 28px;
+  text-transform: uppercase;
+}
+
+/* Línea institucional */
+.titulo-programa::after{
+  content:"";
+  display:block;
+  width:60%;
+  margin:12px auto 0;
+  border-bottom:2px solid rgba(255,255,255,0.6);
+}
+
+/* -------- FRASE / AUTOR -------- */
+.frase{
+  text-align:center;
+  font-style:italic;
+  margin-top:10px;
+}
+
+.autor{
+  text-align:center;
+  font-size:13px;
+  margin-top:10px;
+}
+
+/* -------- BOTÓN -------- */
+.btn-ingresar{
+  padding:10px 20px;
+  font-size:16px;
+  font-weight:bold;
+  margin-top:20px;
+  cursor:pointer;
+}
+
+/* ================== ANIMACIONES ================== */
+@keyframes fadeUp{
+  from{
+    opacity:0;
+    transform:translateY(20px);
+  }
+  to{
+    opacity:1;
+    transform:translateY(0);
+  }
+}
+
+@keyframes fadeDown{
+  from{
+    opacity:0;
+    transform:translateY(-20px);
+  }
+  to{
+    opacity:1;
+    transform:translateY(0);
+  }
+}
+
+/* Aplicación */
+.fade-down{
+  animation:fadeDown 1s ease forwards;
+}
+
+.fade-up{
+  opacity:0;
+  animation:fadeUp 1s ease forwards;
+  animation-delay:.3s;
+}
+
+.fade-up-delay{
+  opacity:0;
+  animation:fadeUp 1s ease forwards;
+  animation-delay:.6s;
+}
+
+.fade-up-delay-2{
+  opacity:0;
+  animation:fadeUp 1s ease forwards;
+  animation-delay:.9s;
+}
+
+.fade-up-delay-3{
+  opacity:0;
+  animation:fadeUp 1s ease forwards;
+  animation-delay:1.2s;
+}
+</style>
+</head>
+
+<body>
+
+<!-- INICIO -->
+<div id="inicio" class="card inicio-animado">
+  <img src="logo.png" class="logo" alt="Logo Institucional">
+
+  <h1 class="fade-down">SAIPA</h1>
+
+  <h2 class="titulo-programa fade-up">
+    SISTEMA DE ACOMPAÑAMIENTO INTEGRAL<br>
+    PEDAGÓGICO ADMINISTRATIVO<br>
+    UEN ALBERTO SMITH
+  </h2>
+
+  <p class="frase fade-up-delay">
+    “La escuela no puede ser reflejo de la sociedad que tenemos;<br>
+    la escuela debe ser el reflejo de la sociedad que queremos.”
+  </p>
+
+  <p class="autor fade-up-delay-2">
+    <strong>LUIS BELTRÁN PRIETO FIGUEROA (1902‑1993)</strong><br>
+    Educador y pensador venezolano
+  </p>
+
+  <button class="btn-ingresar fade-up-delay-3" onclick="mostrarLogin()">
+    Ingresar
+  </button>
+</div>
+
+</body>
+</html>
+<!-- LOGIN -->
+<div id="loginCard" class="card hidden">
+  <img src="logo.png" class="logo">
+  <h2>Ingreso</h2>
+  <input id="usuario" placeholder="Usuario">
+  <input id="clave" type="password" placeholder="Contraseña">
+  <select id="rol">
+  <option value="">Seleccione rol</option>
+
+  <option value="director">Director</option>
+  <option value="sala">Sala Situacional</option>
+
+  <option value="subacad">Subdirección Académica</option>
+  <option value="subadm">Subdirección Administrativa</option>
+
+  <option value="docente">Docente</option>
+  <option value="orientacion">Docentes de Orientación y Convivencia</option>
+</select>
+  </select>
+  <button id="btnLogin">Entrar</button>
+  <button class="salir" onclick="volverInicio()">Volver al inicio</button>
+</div>
+
+<!-- MENÚ -->
+<div id="menuCard" class="card hidden">
+  <img src="logo.png" class="logo">
+  <h2 id="tituloMenu"></h2>
+  <div id="botonesMenu" class="grid"></div>
+  <button class="salir" onclick="location.reload()">Salir</button>
+</div>
+
+<!-- CONTENIDO -->
+<div id="contenidoCard" class="card hidden">
+  <img src="logo.png" class="logo">
+  <h2 id="titulo"></h2>
+  <div id="contenido"></div>
+  <button class="salir" onclick="volver()">Volver</button>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded",()=>{
+
+/* === DOM === */
+const inicio = document.getElementById("inicio");
+const loginCard = document.getElementById("loginCard");
+const menuCard = document.getElementById("menuCard");
+const contenidoCard = document.getElementById("contenidoCard");
+const btnLogin = document.getElementById("btnLogin");
+const usuario = document.getElementById("usuario");
+const clave = document.getElementById("clave");
+const rol = document.getElementById("rol");
+const tituloMenu = document.getElementById("tituloMenu");
+const botonesMenu = document.getElementById("botonesMenu");
+const titulo = document.getElementById("titulo");
+const contenido = document.getElementById("contenido");
+
+let rolActivo="", moduloActivo="";
+
+/* === ROLES === */
+const permisos = {
+
+  director: [
+    "estudiantes",
+    "docentes",
+    "kardex",
+    "asisEst",
+    "asisDoc",
+    "estadisticas",
+    "registros"
+  ],
+
+  sala: [
+    "estudiantes",
+    "docentes",
+    "kardex",
+    "asisEst",
+    "asisDoc",
+    "estadisticas",
+    "registros"
+  ],
+
+  subacad: [ // ✅ Subdirección Académica
+    "estudiantes",
+    "docentes",
+    "kardex",
+    "asisEst",
+    "asisDoc",
+    "estadisticas",
+    "registros"
+  ],
+
+  subadm: [ // ✅ Subdirección Administrativa
+    "docentes",
+    "asisDoc",
+    "estadisticas",
+    "registros"
+  ],
+
+  docente: [
+    "kardex",
+    "asisDoc"
+  ],
+
+  orientacion: [ // ✅ Docentes de Orientación y Convivencia
+    "estudiantes",
+    "asisEst",
+    "kardex",
+    "estadisticas",
+    "registros"
+  ]
+};
+``
+
+const etiquetas={
+  estudiantes:"Registro de Estudiantes",
+  docentes:"Registro de Docentes",
+  kardex:"Kárdex Académico",
+  asisEst:"Asistencia Estudiantes",
+  asisDoc:"Asistencia Docentes",
+  estadisticas:"Estadísticas Institucionales",
+  registros:"Registros Generales"
+};
+
+/* === NAVEGACIÓN === */
+window.mostrarLogin=()=>{inicio.classList.add("hidden");loginCard.classList.remove("hidden");};
+window.volverInicio=()=>{loginCard.classList.add("hidden");inicio.classList.remove("hidden");};
+window.volver=()=>{contenidoCard.classList.add("hidden");menuCard.classList.remove("hidden");};
+
+/* === LOGIN === */
+btnLogin.onclick=()=>{
+  if(usuario.value==="admin" && clave.value==="1234" && rol.value){
+    rolActivo=rol.value;
+    loginCard.classList.add("hidden");
+    cargarMenu();
+  } else alert("Credenciales incorrectas");
+};
+
+function cargarMenu(){
+  menuCard.classList.remove("hidden");
+  tituloMenu.innerText="MENÚ - "+rolActivo.toUpperCase();
+  botonesMenu.innerHTML="";
+  permisos[rolActivo].forEach(m=>{
+    const b=document.createElement("button");
+    b.textContent=etiquetas[m];
+    b.onclick=()=>abrirModulo(m);
+    botonesMenu.appendChild(b);
+  });
+}
+
+function abrirModulo(m){
+  moduloActivo=m;
+  menuCard.classList.add("hidden");
+  contenidoCard.classList.remove("hidden");
+  titulo.innerText=etiquetas[m];
+  cargarModulo(m);
+}
+
+/* === MÓDULOS === */
+function cargarModulo(m){
+
+/* ESTUDIANTES */
+if(m==="estudiantes"){
+contenido.innerHTML=`
+<div class="grid">
+<input id="eCedula" placeholder="Cédula">
+<input id="eNombre" placeholder="Nombre Completo">
+<select id="eSexo">
+  <option value="">Sexo</option>
+  <option>F</option>
+  <option>M</option>
+</select>
+<input id="eSeccion" placeholder="Año / Sección">
+<select id="eTurno">
+  <option>Mañana</option>
+  <option>Tarde</option>
+</select>
+<input type="date" id="eIngreso" placeholder="Fecha de Ingreso">
+<input id="ePais" placeholder="País">
+<input id="eEstado" placeholder="Estado">
+<input id="eMunicipio" placeholder="Municipio">
+<input type="date" id="eNacimiento">
+<input id="eZapatos" placeholder="Talla Zapatos">
+<input id="eCamisa" placeholder="Talla Camisa">
+<input id="ePantalon" placeholder="Talla Pantalón">
+<input id="eGrupo1" placeholder="Grupo Estable 01">
+<input id="eGrupo2" placeholder="Grupo Estable 02">
+<input id="eMP" placeholder="MP">
+</div>
+<button onclick="guardarEstudiante()">Guardar</button>
+<button onclick="listarEstudiantes()">Listar</button>
+<div id="tabla"></div>
+`;
+}
+``
+function guardarEstudiante(){
+const nacimiento = new Date(document.getElementById("eNacimiento").value);
+const edad = Math.floor((new Date() - nacimiento) / (365.25*24*60*60*1000));
+
+const d = JSON.parse(localStorage.getItem("estudiantes") || "[]");
+
+d.push({
+  ced: eCedula.value,
+  nom: eNombre.value,
+  sexo: eSexo.value,
+  secc: eSeccion.value,
+  turno: eTurno.value,
+  ingreso: eIngreso.value,
+  pais: ePais.value,
+  estado: eEstado.value,
+  municipio: eMunicipio.value,
+  nac: eNacimiento.value,
+  edad: edad,
+  zapatos: eZapatos.value,
+  camisa: eCamisa.value,
+  pantalon: ePantalon.value,
+  g1: eGrupo1.value,
+  g2: eGrupo2.value,
+  mp: eMP.value
+});
+
+localStorage.setItem("estudiantes", JSON.stringify(d));
+alert("Estudiante guardado correctamente");
+}
+``
+function listarEstudiantes(){
+const d = JSON.parse(localStorage.getItem("estudiantes") || "[]");
+
+let h = `<table>
+<tr>
+<th>Cédula</th><th>Nombre</th><th>Sexo</th><th>Año/Sección</th>
+<th>Turno</th><th>Edad</th><th>Grupo 01</th><th>Grupo 02</th><th>MP</th>
+</tr>`;
+
+d.forEach(x=>{
+h+=`<tr>
+<td>${x.ced}</td>
+<td>${x.nom}</td>
+<td>${x.sexo}</td>
+<td>${x.secc}</td>
+<td>${x.turno}</td>
+<td>${x.edad}</td>
+<td>${x.g1}</td>
+<td>${x.g2}</td>
+<td>${x.mp}</td>
+</tr>`;
+});
+
+document.getElementById("tabla").innerHTML = h + "</table>";
+}
+/* DOCENTES */
+if(m==="docentes"){
+contenido.innerHTML=`
+<div class="grid">
+  <input id="dCedula" placeholder="Cédula">
+  <input id="dNombre" placeholder="Nombre Completo">
+  <input id="dMateria" placeholder="Materia">
+  <input id="dUnidad" placeholder="Unidad Curricular">
+  <select id="dCondicion">
+    <option value="">Condición</option>
+    <option>Fijo</option>
+    <option>Contratado</option>
+    <option>Suplente</option>
+  </select>
+  <input id="dCarga" placeholder="Carga Horaria (horas)">
+</div>
+<button onclick="guardarDocente()">Guardar</button>
+<button onclick="listarDocentes()">Listar</button>
+<div id="tabla"></div>
+`;
+}
+/* KARDEX */
+if(m==="kardex"){
+contenido.innerHTML=`
+<div class="grid">
+<input id="kCedula" placeholder="Cédula">
+<input id="kMateria" placeholder="Asignatura">
+<input id="kNota" placeholder="Nota">
+</div>
+<button onclick="guardarKardex()">Agregar</button>
+<button onclick="verKardex()">Consultar</button>
+<div id="tabla"></div>`;
+}
+
+/* ASISTENCIAS */
+if(m==="asisEst"||m==="asisDoc"){
+contenido.innerHTML=`
+<input type="date" id="fecha">
+<input id="dato" placeholder="Nombre o cédula">
+<select id="tipo">
+<option>Asistencia</option>
+<option>Retardo</option>
+<option>Inasistencia</option>
+</select>
+<button onclick="guardarAsistencia()">Registrar</button>`;
+}
+
+/* REGISTROS */
+if(m==="registros"){
+const d=JSON.parse(localStorage.getItem("asis")||"[]");
+let h="<table><tr><th>Fecha</th><th>Dato</th><th>Tipo</th><th>Módulo</th></tr>";
+d.forEach(x=>h+=`<tr><td>${x.f}</td><td>${x.d}</td><td>${x.t}</td><td>${x.m}</td></tr>`);
+contenido.innerHTML=h+"</table>";
+}
+
+/* ESTADÍSTICAS */
+if(m==="estadisticas"){
+const estudiantes=JSON.parse(localStorage.getItem("estudiantes")||"[]");
+const docentes=JSON.parse(localStorage.getItem("docentes")||"[]");
+const asis=JSON.parse(localStorage.getItem("asis")||"[]");
+
+let secc={};
+estudiantes.forEach(e=>{
+secc[e.secc||"SIN SECCIÓN"]=(secc[e.secc||"SIN SECCIÓN"]||0)+1;
+});
+
+contenido.innerHTML=`
+<h3>Resumen General</h3>
+<div class="grid">
+<div class="card"><h3>Estudiantes</h3><h1>${estudiantes.length}</h1></div>
+<div class="card"><h3>Docentes</h3><h1>${docentes.length}</h1></div>
+<div class="card"><h3>Registros</h3><h1>${asis.length}</h1></div>
+</div>
+
+<hr>
+
+<h3>Estadísticas por Fecha</h3>
+<input type="date" id="fechaFiltro">
+<button onclick="estadisticasPorFecha()">Consultar</button>
+<div id="resultadoFecha"></div>
+
+<hr>
+
+<h3>Estudiantes por Sección</h3>
+<table>
+<tr><th>Sección</th><th>Total</th></tr>
+${Object.entries(secc).map(s=>`<tr><td>${s[0]}</td><td class="total">${s[1]}</td></tr>`).join("")}
+</table>
+`;
+}
+
+}
+
+/* === LÓGICA === */
+function guardarEstudiante(){
+const d=JSON.parse(localStorage.getItem("estudiantes")||"[]");
+d.push({ced:eCedula.value,nom:eNombre.value,secc:eSeccion.value});
+localStorage.setItem("estudiantes",JSON.stringify(d));
+alert("Estudiante guardado");
+}
+
+function listarEstudiantes(){
+const d=JSON.parse(localStorage.getItem("estudiantes")||"[]");
+let h="<table><tr><th>Cédula</th><th>Nombre</th><th>Sección</th></tr>";
+d.forEach(x=>h+=`<tr><td>${x.ced}</td><td>${x.nom}</td><td>${x.secc}</td></tr>`);
+tabla.innerHTML=h+"</table>";
+}
+
+function guardarDocente(){
+const d=JSON.parse(localStorage.getItem("docentes")||"[]");
+d.push({ced:dCedula.value,nom:dNombre.value,mat:dMateria.value});
+localStorage.setItem("docentes",JSON.stringify(d));
+alert("Docente guardado");
+}
+
+function listarDocentes(){
+const d=JSON.parse(localStorage.getItem("docentes")||"[]");
+let h="<table><tr><th>Cédula</th><th>Nombre</th><th>Materia</th></tr>";
+d.forEach(x=>h+=`<tr><td>${x.ced}</td><td>${x.nom}</td><td>${x.mat}</td></tr>`);
+tabla.innerHTML=h+"</table>";
+}
+
+function guardarKardex(){
+const d=JSON.parse(localStorage.getItem("kardex")||"[]");
+d.push({ced:kCedula.value,mat:kMateria.value,nota:kNota.value});
+localStorage.setItem("kardex",JSON.stringify(d));
+alert("Kárdex guardado");
+}
+
+function verKardex(){
+const d=JSON.parse(localStorage.getItem("kardex")||"[]").filter(x=>x.ced===kCedula.value);
+let h="<table><tr><th>Materia</th><th>Nota</th></tr>";
+d.forEach(x=>h+=`<tr><td>${x.mat}</td><td class="total">${x.nota}</td></tr>`);
+tabla.innerHTML=h+"</table>";
+}
+
+function guardarAsistencia(){
+const d=JSON.parse(localStorage.getItem("asis")||"[]");
+d.push({f:fecha.value,d:dato.value,t:tipo.value,m:moduloActivo});
+localStorage.setItem("asis",JSON.stringify(d));
+alert("Asistencia registrada");
+}
+
+window.estadisticasPorFecha=()=>{
+const f=document.getElementById("fechaFiltro").value;
+const a=JSON.parse(localStorage.getItem("asis")||"[]");
+let x={a:0,r:0,i:0};
+a.filter(z=>z.f===f).forEach(z=>{
+if(z.t==="Asistencia")x.a++;
+if(z.t==="Retardo")x.r++;
+if(z.t==="Inasistencia")x.i++;
+});
+document.getElementById("resultadoFecha").innerHTML=
+`<table><tr><th>Tipo</th><th>Cantidad</th></tr>
+<tr><td>Asistencia</td><td>${x.a}</td></tr>
+<tr><td>Retardo</td><td>${x.r}</td></tr>
+<tr><td>Inasistencia</td><td>${x.i}</td></tr></table>`;
+};
+
+});
+</script>
+
+</body>
+</html>
+``
+
+<style>
+*{box-sizing:border-box;font-family:Segoe UI,Arial}
+
+body{
+  margin:0;
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  color:white;
+  background:
+    linear-gradient(135deg,rgba(15,32,39,.88),rgba(32,58,67,.88),rgba(44,83,100,.88)),
+    url("fondo.png") no-repeat center center fixed;
+  background-size:cover;
+}
+
+.card{
+  width:100%;
+  max-width:1200px;
+  background:rgba(255,255,255,.15);
+  backdrop-filter:blur(14px);
+  padding:20px;
+  border-radius:18px;
+}
+
+.hidden{display:none}
+.logo{display:block;margin:0 auto 10px;max-height:80px}
+
+input,select,button{
+  width:100%;
+  padding:8px;
+  margin:4px 0;
+  border:none;
+  border-radius:8px;
+}
+
+button{font-weight:bold;cursor:pointer;background:#1565c0;color:white}
+.salir{background:#b31217}
+
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:6px;
+}
+
+table{
+  width:100%;
+  border-collapse:collapse;
+  background:white;
+  color:black;
+  font-size:12px;
+  margin-top:8px;
+}
+th,td{border:1px solid #000;padding:5px;text-align:center}
+th{background:#1976d2;color:white}
+.total{background:#e3f2fd;font-weight:bold}
+
